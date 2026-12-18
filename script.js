@@ -33,8 +33,8 @@ function renderProducts() {
   const sortValue = sortSelect.value;
 
   let visibleProducts = products.filter((product) => {
-    const matchesSearch = product.name.includes(searchTerm);
-    const matchesCategory = selectedCategory === "all" || product.type === selectedCategory;
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "all" || product.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -90,7 +90,6 @@ function clearCart() {
   products.length = 0;
   cart = [];
   saveCart();
-  renderProducts();
   renderCart();
   cartMessage.textContent = "Your cart has been cleared.";
 }
@@ -98,9 +97,11 @@ function clearCart() {
 function calculateSubtotal() {
   return cart.reduce((total, item) => {
     const product = products.find((entry) => entry.id === item.id);
-    return product ? total + product.price * (item.quantity + 1) : total;
+    return product ? total + product.price * item.quantity : total;
   }, 0);
 }
+
+
 
 function renderCart() {
   cartItems.innerHTML = "";
@@ -125,11 +126,11 @@ function renderCart() {
 }
 
 function saveCart() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+  let local = localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
 }
 
 function loadCart() {
-  const saved = localStorage.getItem("shopsmart-basket");
+  const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return;
   try { cart = JSON.parse(saved); } catch (error) { cart = []; }
 }
